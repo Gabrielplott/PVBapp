@@ -8,6 +8,11 @@ import { gerarEBaixarContrato, enviarContratoAutentique, consultarContratoAutent
 const DIAS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
 const MODALIDADES = ["PVB", "Maple", "Particular"];
+// cor de cada escola, tirada do manual da marca (faixa lateral dos cartões)
+const COR_MODALIDADE = { PVB: "#8394AB", Maple: "#7E9E65", Particular: "#EAAFC5" };
+function faixaModalidade(m) {
+  return { borderLeft: `6px solid ${COR_MODALIDADE[m || "PVB"] || "#8394AB"}` };
+}
 
 // ---------- máscaras de digitação ----------
 function soDigitos(v) {
@@ -121,7 +126,7 @@ export default function App() {
   }, []);
 
   if (session === undefined) {
-    return <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", color: "#A89C97", fontFamily: "sans-serif" }}>Carregando...</div>;
+    return <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", color: "#A7AAAF", fontFamily: "sans-serif" }}>Carregando...</div>;
   }
 
   if (!session) {
@@ -219,112 +224,141 @@ function EstudioApp({ onSair }) {
 
   return (
     <div style={{
-      fontFamily: "'Inter', -apple-system, sans-serif",
-      background: "#FAF6F2",
+      fontFamily: "'Montserrat', 'Gotham', -apple-system, sans-serif",
+      background: "#FBFBF2",
       minHeight: "100vh",
-      color: "#2E2A2C",
+      color: "#53585F",
       padding: "0",
+      display: "flex",
+      flexDirection: "column",
     }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
-        * { box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; }
-        .display { font-family: 'Playfair Display', Georgia, serif; }
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+        * { box-sizing: border-box; font-family: 'Montserrat', 'Gotham', -apple-system, sans-serif; }
+        .display { font-family: 'Montserrat', 'Gotham', sans-serif; }
+        h2.display {
+          font-size: 24px !important; font-weight: 300 !important; color: #53585F;
+          display: flex; align-items: center;
+        }
+        /* bolinhas com as cores do manual da marca */
+        h2.display::before {
+          content: ""; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+          background: #EAAFC5; box-shadow: 11px 0 0 #ECCC85, 22px 0 0 #7E9E65, 33px 0 0 #8394AB;
+          margin-right: 46px;
+        }
         input, select {
-          font-family: 'Inter', sans-serif;
-          border: 1px solid #E8DFD8;
-          border-radius: 6px;
+          font-family: 'Montserrat', sans-serif;
+          border: 1px solid #E8E8E8;
+          border-radius: 10px;
           padding: 9px 11px;
           font-size: 14px;
           background: #fff;
-          color: #2E2A2C;
+          color: #53585F;
           width: 100%;
         }
         input:focus, select:focus {
-          outline: 2px solid #8B4A5C;
+          outline: 2px solid #7E9E65;
           outline-offset: 1px;
-          border-color: #8B4A5C;
+          border-color: #7E9E65;
         }
-        label { font-size: 12.5px; color: #6B615D; font-weight: 500; display: block; margin-bottom: 4px; }
-        button { cursor: pointer; font-family: 'Inter', sans-serif; }
+        label { font-size: 12.5px; color: #7A7F86; font-weight: 500; display: block; margin-bottom: 4px; }
+        button { cursor: pointer; font-family: 'Montserrat', sans-serif; }
         .btn-primary {
-          background: #8B4A5C; color: #fff; border: none; border-radius: 6px;
-          padding: 10px 18px; font-size: 14px; font-weight: 600;
+          background: #5A7646; color: #fff; border: none; border-radius: 999px;
+          padding: 10px 20px; font-size: 13.5px; font-weight: 600;
         }
-        .btn-primary:hover { background: #723B4A; }
+        .btn-primary:hover { background: #4A6339; }
         .btn-ghost {
-          background: transparent; border: 1px solid #E8DFD8; border-radius: 6px;
-          padding: 8px 14px; font-size: 13px; color: #6B615D; font-weight: 500;
+          background: #fff; border: 1px solid #E8E8E8; border-radius: 999px;
+          padding: 8px 14px; font-size: 13px; color: #7A7F86; font-weight: 500;
         }
-        .btn-ghost:hover { border-color: #8B4A5C; color: #8B4A5C; }
+        .btn-ghost:hover { border-color: #5A7646; color: #5A7646; }
         .btn-text {
           background: none; border: none; font-size: 13px; font-weight: 500; padding: 4px 8px;
         }
         .card {
-          background: #fff; border: 1px solid #E8DFD8; border-radius: 10px; padding: 18px;
+          background: #fff; border: 1px solid #E8E8E8; border-radius: 16px; padding: 18px;
+        }
+        .topo-marca {
+          position: relative; height: 250px;
+          background: url("/marca/padrao-bailarinas.jpg") center 30% / cover;
+        }
+        .topo-marca::after {
+          content: ""; position: absolute; inset: 0;
+          background: linear-gradient(180deg, rgba(251,251,242,0) 55%, #FBFBF2 100%);
+        }
+        .medalhao {
+          position: absolute; z-index: 1; left: 50%; top: 26px; transform: translateX(-50%);
+          background: rgba(245,245,220,.94); border-radius: 120px 120px 24px 24px;
+          padding: 26px 34px 18px; text-align: center; box-shadow: 0 8px 30px rgba(83,88,95,.18);
+        }
+        .medalhao img { height: 118px; display: block; margin: 0 auto; }
+        .medalhao small {
+          display: block; margin-top: 8px; font-size: 10.5px; font-weight: 500;
+          letter-spacing: .22em; text-transform: uppercase; color: #7A7F86;
+        }
+        .btn-sair {
+          position: absolute; z-index: 1; right: 20px; top: 16px; background: rgba(255,255,255,.85);
+          border: none; border-radius: 999px; padding: 7px 16px; font-size: 12.5px; color: #7A7F86;
+        }
+        .abas {
+          max-width: 960px; width: 100%; margin: -24px auto 0; position: relative; z-index: 2;
+          padding: 0 24px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+        }
+        .abas button {
+          border: none; border-radius: 999px; padding: 9px 16px; font-size: 13px; font-weight: 500;
+          background: #fff; color: #53585F; box-shadow: 0 1px 3px rgba(83,88,95,.12);
+        }
+        .abas button.ativa { background: #5A7646; color: #fff; font-weight: 600; }
+        .rodape-marca {
+          height: 120px; margin-top: auto; position: relative;
+          background: url("/marca/padrao-flores.jpg") center / cover;
+        }
+        .rodape-marca::before {
+          content: ""; position: absolute; inset: 0;
+          background: linear-gradient(180deg, #FBFBF2 0%, rgba(251,251,242,.15) 100%);
         }
         @media (max-width: 640px) {
           .grid-2 { grid-template-columns: 1fr !important; }
           .grid-4 { grid-template-columns: 1fr 1fr !important; }
+          .topo-marca { height: 210px; }
+          .medalhao { padding: 20px 24px 14px; }
+          .medalhao img { height: 92px; }
         }
       `}</style>
 
-      <header style={{
-        padding: "28px 24px 20px",
-        maxWidth: 960, margin: "0 auto",
-      }}>
-        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
-            <h1 className="display" style={{ fontSize: 26, fontWeight: 700, margin: 0, color: "#2E2A2C" }}>
-              Estúdio
-            </h1>
-            <span style={{ fontSize: 13, color: "#A89C97" }}>gestão da escola de ballet</span>
-          </div>
-          <button className="btn-text" style={{ color: "#A89C97" }} onClick={onSair}>Sair</button>
+      <header className="topo-marca">
+        <div className="medalhao">
+          <img src="/marca/monograma-pv-azul.png" alt="PV Ballet Clássico" />
+          <small>Paula Venancio</small>
         </div>
-
-        {/* signature barre divider */}
-        <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "16px 0 20px" }}>
-          <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#C9A15A" }} />
-          <div style={{ flex: 1, height: 1, background: "#E8DFD8" }} />
-        </div>
-
-        <nav style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-          {[
-            { id: "turmas", label: `Turmas (${turmas.length})` },
-            { id: "alunas", label: `Alunas (${alunas.length})` },
-            { id: "presencas", label: "Presenças" },
-            { id: "experimentais", label: "Experimentais" },
-            { id: "pagamentos", label: "Pagamentos" },
-            { id: "contratos", label: "Contratos" },
-            { id: "financeiro", label: "Financeiro" },
-          ].map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              style={{
-                border: "none",
-                borderRadius: 20,
-                padding: "8px 16px",
-                fontSize: 13.5,
-                fontWeight: 600,
-                background: tab === t.id ? "#2E2A2C" : "transparent",
-                color: tab === t.id ? "#fff" : "#6B615D",
-              }}
-            >
-              {t.label}
-            </button>
-          ))}
-        </nav>
+        <button className="btn-sair" onClick={onSair}>Sair</button>
       </header>
 
-      <main style={{ maxWidth: 960, margin: "0 auto", padding: "0 24px 60px" }}>
+      <nav className="abas">
+        {[
+          { id: "turmas", label: `Turmas (${turmas.length})` },
+          { id: "alunas", label: `Alunas (${alunas.length})` },
+          { id: "presencas", label: "Presenças" },
+          { id: "experimentais", label: "Experimentais" },
+          { id: "pagamentos", label: "Pagamentos" },
+          { id: "contratos", label: "Contratos" },
+          { id: "financeiro", label: "Financeiro" },
+        ].map((t) => (
+          <button key={t.id} className={tab === t.id ? "ativa" : ""} onClick={() => setTab(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </nav>
+
+      <main style={{ maxWidth: 960, width: "100%", margin: "0 auto", padding: "30px 24px 40px" }}>
         {saveError && (
-          <div style={{ background: "#FBEAEA", color: "#A3403F", padding: "10px 14px", borderRadius: 8, fontSize: 13, marginBottom: 16 }}>
+          <div style={{ background: "#FBEEF3", color: "#A24E6E", padding: "10px 14px", borderRadius: 8, fontSize: 13, marginBottom: 16 }}>
             {saveError}
           </div>
         )}
         {loading ? (
-          <p style={{ color: "#A89C97", fontSize: 14 }}>Carregando dados...</p>
+          <p style={{ color: "#A7AAAF", fontSize: 14 }}>Carregando dados...</p>
         ) : tab === "turmas" ? (
           <TurmasView turmas={turmas} setTurmas={(v) => persist("turmas", v, setTurmas)} alunas={alunas} setAlunas={(v) => persist("alunas", v, setAlunas)} />
         ) : tab === "alunas" ? (
@@ -399,6 +433,7 @@ function EstudioApp({ onSair }) {
           />
         )}
       </main>
+      <footer className="rodape-marca" />
     </div>
   );
 }
@@ -512,7 +547,7 @@ function TurmasView({ turmas, setTurmas, alunas, setAlunas }) {
                   </select>
                   <input value={h.horario} onChange={(e) => updateHorario(idx, "horario", e.target.value)} placeholder="Ex.: 15h às 16h" />
                   {form.horarios.length > 1 && (
-                    <button className="btn-text" style={{ color: "#A3403F", flexShrink: 0 }} onClick={() => removeHorario(idx)}>Remover</button>
+                    <button className="btn-text" style={{ color: "#A24E6E", flexShrink: 0 }} onClick={() => removeHorario(idx)}>Remover</button>
                   )}
                 </div>
               ))}
@@ -535,8 +570,8 @@ function TurmasView({ turmas, setTurmas, alunas, setAlunas }) {
               onClick={() => setFiltroModalidade(m)}
               style={{
                 border: "none", borderRadius: 20, padding: "6px 14px", fontSize: 13, fontWeight: 600,
-                background: filtroModalidade === m ? "#2E2A2C" : "#F1EDE8",
-                color: filtroModalidade === m ? "#fff" : "#6B615D",
+                background: filtroModalidade === m ? "#53585F" : "#EFEFE4",
+                color: filtroModalidade === m ? "#fff" : "#7A7F86",
               }}
             >
               {m || "Todas"}
@@ -554,16 +589,16 @@ function TurmasView({ turmas, setTurmas, alunas, setAlunas }) {
             const aberta = abertaId === t.id;
             const totalAlunas = alunas.filter((a) => a.turmaId === t.id).length;
             return (
-              <div key={t.id} className="card">
+              <div key={t.id} className="card" style={faixaModalidade(t.modalidade)}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div style={{ cursor: "pointer", flex: 1 }} onClick={() => setAbertaId(aberta ? null : t.id)} title="Clique para ver as alunas">
                   <div style={{ fontWeight: 600, fontSize: 15, display: "flex", alignItems: "center", gap: 8 }}>
                     {t.nome}
-                    <span style={{ fontSize: 11, fontWeight: 600, background: "#F1EDE8", color: "#8B4A5C", borderRadius: 20, padding: "2px 9px" }}>
+                    <span style={{ fontSize: 11, fontWeight: 600, background: "#EFEFE4", color: "#5A7646", borderRadius: 20, padding: "2px 9px" }}>
                       {t.modalidade || "PVB"}
                     </span>
                   </div>
-                  <div style={{ fontSize: 13, color: "#6B615D", marginTop: 3 }}>
+                  <div style={{ fontSize: 13, color: "#7A7F86", marginTop: 3 }}>
                     {t.faixaEtaria && `${t.faixaEtaria} · `}
                     {horarios.map((h) => `${h.dia}${h.horario ? ` ${h.horario}` : ""}`).join(" · ")}
                     {t.professora && ` · Prof. ${t.professora}`}
@@ -573,19 +608,19 @@ function TurmasView({ turmas, setTurmas, alunas, setAlunas }) {
                       const count = alunas.filter((a) => a.turmaId === t.id && (a.diasFrequenta || []).includes(h.dia)).length;
                       const lotado = t.capacidade && count >= Number(t.capacidade);
                       return (
-                        <span key={h.dia} style={{ fontSize: 12.5, color: lotado ? "#A3403F" : "#A89C97" }}>
+                        <span key={h.dia} style={{ fontSize: 12.5, color: lotado ? "#A24E6E" : "#A7AAAF" }}>
                           {h.dia}: {count}{t.capacidade ? `/${t.capacidade}` : ""}{lotado ? " · cheia" : ""}
                         </span>
                       );
                     })}
                   </div>
-                  <div style={{ fontSize: 12.5, fontWeight: 600, color: "#8B4A5C", marginTop: 8 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, color: "#5A7646", marginTop: 8 }}>
                     {aberta ? "▾ Esconder alunas" : `▸ Ver alunas (${totalAlunas})`}
                   </div>
                 </div>
                 <div style={{ display: "flex", gap: 4 }}>
-                  <button className="btn-text" style={{ color: "#6B615D" }} onClick={() => openEdit(t)}>Editar</button>
-                  <button className="btn-text" style={{ color: "#A3403F" }} onClick={() => remove(t.id)}>Remover</button>
+                  <button className="btn-text" style={{ color: "#7A7F86" }} onClick={() => openEdit(t)}>Editar</button>
+                  <button className="btn-text" style={{ color: "#A24E6E" }} onClick={() => remove(t.id)}>Remover</button>
                 </div>
               </div>
               {aberta && <AlunasDaTurma turma={t} turmas={turmas} alunas={alunas} setAlunas={setAlunas} />}
@@ -612,7 +647,7 @@ function ordenarAlunas(lista, modo, todasAlunas) {
 function OrdemToggle({ ordem, setOrdem }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-      <span style={{ fontSize: 12.5, color: "#A89C97" }}>Ordem:</span>
+      <span style={{ fontSize: 12.5, color: "#A7AAAF" }}>Ordem:</span>
       {[
         { id: "alfabetica", label: "A–Z" },
         { id: "recentes", label: "Últimas matriculadas" },
@@ -621,9 +656,9 @@ function OrdemToggle({ ordem, setOrdem }) {
           key={o.id}
           onClick={() => setOrdem(o.id)}
           style={{
-            border: "1px solid " + (ordem === o.id ? "#8B4A5C" : "#E8DFD8"), borderRadius: 20, padding: "5px 12px", fontSize: 12.5, fontWeight: 600,
-            background: ordem === o.id ? "#F6ECEF" : "#fff",
-            color: ordem === o.id ? "#8B4A5C" : "#6B615D",
+            border: "1px solid " + (ordem === o.id ? "#5A7646" : "#E8E8E8"), borderRadius: 20, padding: "5px 12px", fontSize: 12.5, fontWeight: 600,
+            background: ordem === o.id ? "#FBEEF3" : "#fff",
+            color: ordem === o.id ? "#5A7646" : "#7A7F86",
           }}
         >
           {o.label}
@@ -672,28 +707,28 @@ function AlunasDaTurma({ turma, turmas, alunas, setAlunas }) {
   }
 
   return (
-    <div style={{ marginTop: 14, borderTop: "1px solid #F1EDE8", paddingTop: 12 }}>
+    <div style={{ marginTop: 14, borderTop: "1px solid #EFEFE4", paddingTop: 12 }}>
       {daTurma.length === 0 ? (
-        <p style={{ fontSize: 13, color: "#A89C97", margin: 0 }}>Nenhuma aluna matriculada nesta turma.</p>
+        <p style={{ fontSize: 13, color: "#A7AAAF", margin: 0 }}>Nenhuma aluna matriculada nesta turma.</p>
       ) : (
         <div style={{ display: "grid", gap: 6 }}>
           {daTurma.map((a) => {
             const idade = calcIdade(a.dataNascimento);
             const trocando = trocandoId === a.id;
             return (
-              <div key={a.id} style={{ background: "#FAF6F2", borderRadius: 8, padding: "8px 12px" }}>
+              <div key={a.id} style={{ background: "#FBFBF2", borderRadius: 8, padding: "8px 12px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                   <div>
                     <div style={{ fontSize: 14, fontWeight: 600 }}>
-                      {a.nome}{idade !== null && <span style={{ fontWeight: 400, color: "#A89C97" }}> · {idade} anos</span>}
+                      {a.nome}{idade !== null && <span style={{ fontWeight: 400, color: "#A7AAAF" }}> · {idade} anos</span>}
                     </div>
-                    <div style={{ fontSize: 12.5, color: "#6B615D" }}>
+                    <div style={{ fontSize: 12.5, color: "#7A7F86" }}>
                       {(a.diasFrequenta || []).length ? a.diasFrequenta.join(" e ") : "Sem dia definido"}
                       {a.responsavel && ` · Resp.: ${a.responsavel}`}
                     </div>
                   </div>
                   {!trocando && (
-                    <button className="btn-text" style={{ color: "#8B4A5C", flexShrink: 0 }} onClick={() => abrirTroca(a)}>Trocar turma</button>
+                    <button className="btn-text" style={{ color: "#5A7646", flexShrink: 0 }} onClick={() => abrirTroca(a)}>Trocar turma</button>
                   )}
                 </div>
                 {trocando && (
@@ -712,7 +747,7 @@ function AlunasDaTurma({ turma, turmas, alunas, setAlunas }) {
                         <label>Dias que ela vai frequentar</label>
                         <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
                           {(turmaDestino.horarios || []).map((h) => (
-                            <label key={h.dia} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13.5, color: "#2E2A2C", fontWeight: 400 }}>
+                            <label key={h.dia} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13.5, color: "#53585F", fontWeight: 400 }}>
                               <input type="checkbox" style={{ width: "auto" }} checked={novosDias.includes(h.dia)} onChange={() => toggleDia(h.dia)} />
                               {h.dia}{h.horario ? ` (${h.horario})` : ""}
                             </label>
@@ -720,7 +755,7 @@ function AlunasDaTurma({ turma, turmas, alunas, setAlunas }) {
                         </div>
                       </div>
                     )}
-                    {erro && <div style={{ fontSize: 12.5, color: "#A3403F", marginTop: 8 }}>{erro}</div>}
+                    {erro && <div style={{ fontSize: 12.5, color: "#A24E6E", marginTop: 8 }}>{erro}</div>}
                     <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
                       <button className="btn-primary" style={{ padding: "8px 14px", fontSize: 13 }} onClick={confirmarTroca}>Confirmar troca</button>
                       <button className="btn-ghost" onClick={() => setTrocandoId(null)}>Cancelar</button>
@@ -873,7 +908,7 @@ function AlunasView({ alunas, setAlunas, turmas, prefill, onPrefillConcluido }) 
       {showForm && (
         <div className="card" style={{ marginBottom: 20 }}>
           {vindoDeExperimental && (
-            <div style={{ fontSize: 13, color: "#8B4A5C", background: "#F6ECEF", borderRadius: 8, padding: "8px 12px", marginBottom: 14 }}>
+            <div style={{ fontSize: 13, color: "#5A7646", background: "#FBEEF3", borderRadius: 8, padding: "8px 12px", marginBottom: 14 }}>
               Dados trazidos da aula experimental. Complete o que falta (e-mail, CPF, endereço, nascimento e plano) e salve.
             </div>
           )}
@@ -940,7 +975,7 @@ function AlunasView({ alunas, setAlunas, turmas, prefill, onPrefillConcluido }) 
               <label>Dias que ela frequenta regularmente</label>
               <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
                 {turmaSelecionadaHorarios(turmas, form.turmaId).map((h) => (
-                  <label key={h.dia} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13.5, color: "#2E2A2C", fontWeight: 400 }}>
+                  <label key={h.dia} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13.5, color: "#53585F", fontWeight: 400 }}>
                     <input
                       type="checkbox"
                       style={{ width: "auto" }}
@@ -991,8 +1026,8 @@ function AlunasView({ alunas, setAlunas, turmas, prefill, onPrefillConcluido }) 
                 onClick={() => setFiltroModalidade(m)}
                 style={{
                   border: "none", borderRadius: 20, padding: "6px 14px", fontSize: 13, fontWeight: 600,
-                  background: filtroModalidade === m ? "#2E2A2C" : "#F1EDE8",
-                  color: filtroModalidade === m ? "#fff" : "#6B615D",
+                  background: filtroModalidade === m ? "#53585F" : "#EFEFE4",
+                  color: filtroModalidade === m ? "#fff" : "#7A7F86",
                 }}
               >
                 {m || "Todas"}
@@ -1015,22 +1050,22 @@ function AlunasView({ alunas, setAlunas, turmas, prefill, onPrefillConcluido }) 
       {alunas.length === 0 && !showForm ? (
         <EmptyState text="Nenhuma aluna cadastrada ainda. Comece adicionando a primeira." />
       ) : visiveis.length === 0 ? (
-        <p style={{ fontSize: 13.5, color: "#A89C97" }}>Nenhuma aluna encontrada com esse filtro.</p>
+        <p style={{ fontSize: 13.5, color: "#A7AAAF" }}>Nenhuma aluna encontrada com esse filtro.</p>
       ) : (
         <div style={{ display: "grid", gap: 10 }}>
           {visiveis.map((a) => {
             const turma = turmas.find((t) => t.id === a.turmaId);
             const idade = calcIdade(a.dataNascimento);
             return (
-              <div key={a.id} className="card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <div>
+              <div key={a.id} className="card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, ...(turma ? faixaModalidade(turma.modalidade) : {}) }}>
+                <div style={{ flex: "1 1 260px" }}>
                   <div style={{ fontWeight: 600, fontSize: 15 }}>
-                    {a.nome}{idade !== null && <span style={{ fontWeight: 400, color: "#A89C97" }}> · {idade} anos</span>}
+                    {a.nome}{idade !== null && <span style={{ fontWeight: 400, color: "#A7AAAF" }}> · {idade} anos</span>}
                   </div>
-                  <div style={{ fontSize: 13, color: "#6B615D", marginTop: 3 }}>
+                  <div style={{ fontSize: 13, color: "#7A7F86", marginTop: 3 }}>
                     {a.responsavel && `Resp.: ${a.responsavel}`}{a.contato && ` · ${a.contato}`}
                   </div>
-                  <div style={{ fontSize: 12.5, marginTop: 4, color: turma ? "#8B4A5C" : "#A89C97" }}>
+                  <div style={{ fontSize: 12.5, marginTop: 4, color: turma ? "#5A7646" : "#A7AAAF" }}>
                     {turma
                       ? `[${turma.modalidade || "PVB"}] ${turma.nome}${a.diasFrequenta && a.diasFrequenta.length ? ` · ${a.diasFrequenta.join(" e ")}` : ""}`
                       : "Sem turma definida"}
@@ -1038,15 +1073,15 @@ function AlunasView({ alunas, setAlunas, turmas, prefill, onPrefillConcluido }) 
                     {a.desconto ? ` · ${a.desconto}% de desconto${a.descontoMotivo ? ` (${a.descontoMotivo})` : ""}` : ""}
                   </div>
                   {(a.tamanhoCollant || a.tamanhoSapatilha) && (
-                    <div style={{ fontSize: 12.5, marginTop: 3, color: "#6B615D" }}>
+                    <div style={{ fontSize: 12.5, marginTop: 3, color: "#7A7F86" }}>
                       {[a.tamanhoCollant && `Collant ${a.tamanhoCollant}`, a.tamanhoSapatilha && `Sapatilha ${a.tamanhoSapatilha}`].filter(Boolean).join(" · ")}
                     </div>
                   )}
                 </div>
                 <div style={{ display: "flex", gap: 4 }}>
-                  <button className="btn-text" style={{ color: "#6B615D" }} onClick={() => handleGerarContrato(a, turma)}>Gerar contrato</button>
-                  <button className="btn-text" style={{ color: "#6B615D" }} onClick={() => openEdit(a)}>Editar</button>
-                  <button className="btn-text" style={{ color: "#A3403F" }} onClick={() => remove(a.id)}>Remover</button>
+                  <button className="btn-text" style={{ color: "#7A7F86" }} onClick={() => handleGerarContrato(a, turma)}>Gerar contrato</button>
+                  <button className="btn-text" style={{ color: "#7A7F86" }} onClick={() => openEdit(a)}>Editar</button>
+                  <button className="btn-text" style={{ color: "#A24E6E" }} onClick={() => remove(a.id)}>Remover</button>
                 </div>
               </div>
             );
@@ -1163,14 +1198,14 @@ function PresencasView({ turmas, alunas, presencas, setPresencas, experimentais 
         <div style={{ display: "flex", gap: 6 }}>
           <button
             className="btn-ghost"
-            style={modo === "chamada" ? { borderColor: "#8B4A5C", color: "#8B4A5C" } : {}}
+            style={modo === "chamada" ? { borderColor: "#5A7646", color: "#5A7646" } : {}}
             onClick={() => setModo("chamada")}
           >
             Fazer chamada
           </button>
           <button
             className="btn-ghost"
-            style={modo === "historico" ? { borderColor: "#8B4A5C", color: "#8B4A5C" } : {}}
+            style={modo === "historico" ? { borderColor: "#5A7646", color: "#5A7646" } : {}}
             onClick={() => setModo("historico")}
           >
             Histórico
@@ -1220,7 +1255,7 @@ function PresencasView({ turmas, alunas, presencas, setPresencas, experimentais 
 
           {jaCarregado && (
             <div>
-              <div style={{ fontSize: 13, color: "#A89C97", marginBottom: 10 }}>
+              <div style={{ fontSize: 13, color: "#A7AAAF", marginBottom: 10 }}>
                 {turma?.nome} · {dia} · {formatarData(data)}
               </div>
 
@@ -1239,31 +1274,31 @@ function PresencasView({ turmas, alunas, presencas, setPresencas, experimentais 
                           <div style={{ fontWeight: 600, fontSize: 14.5 }}>
                             {nomeExibido}
                             {r.tipo === "reposicao" && (
-                              <span style={{ marginLeft: 8, fontSize: 11.5, fontWeight: 600, color: "#C9A15A", border: "1px solid #C9A15A", borderRadius: 10, padding: "1px 8px" }}>
+                              <span style={{ marginLeft: 8, fontSize: 11.5, fontWeight: 600, color: "#B8913A", border: "1px solid #B8913A", borderRadius: 10, padding: "1px 8px" }}>
                                 REPOSIÇÃO
                               </span>
                             )}
                             {r.tipo === "experimental" && (
-                              <span style={{ marginLeft: 8, fontSize: 11.5, fontWeight: 600, color: "#8B4A5C", border: "1px solid #8B4A5C", borderRadius: 10, padding: "1px 8px" }}>
+                              <span style={{ marginLeft: 8, fontSize: 11.5, fontWeight: 600, color: "#5A7646", border: "1px solid #5A7646", borderRadius: 10, padding: "1px 8px" }}>
                                 EXPERIMENTAL
                               </span>
                             )}
                           </div>
-                          {r.obs && <div style={{ fontSize: 12.5, color: "#A89C97", marginTop: 2 }}>{r.obs}</div>}
+                          {r.obs && <div style={{ fontSize: 12.5, color: "#A7AAAF", marginTop: 2 }}>{r.obs}</div>}
                         </div>
                         <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                           <button
                             onClick={() => toggleStatus(r.alunaId, r.tipo === "experimental" ? r.nomeExperimental : null)}
                             style={{
                               border: "none", borderRadius: 20, padding: "6px 14px", fontSize: 13, fontWeight: 600,
-                              background: presente ? "#E8F0E5" : "#FBEAEA",
-                              color: presente ? "#4C7A44" : "#A3403F",
+                              background: presente ? "#EDF2E8" : "#FBEEF3",
+                              color: presente ? "#5A7646" : "#A24E6E",
                             }}
                           >
                             {presente ? "Presente" : "Faltou"}
                           </button>
                           {(r.tipo === "reposicao" || r.tipo === "experimental") && (
-                            <button className="btn-text" style={{ color: "#A89C97" }} onClick={() => removerRegistro(r.alunaId, r.tipo === "experimental" ? r.nomeExperimental : null)}>Remover</button>
+                            <button className="btn-text" style={{ color: "#A7AAAF" }} onClick={() => removerRegistro(r.alunaId, r.tipo === "experimental" ? r.nomeExperimental : null)}>Remover</button>
                           )}
                         </div>
                       </div>
@@ -1382,17 +1417,17 @@ function ExperimentaisView({ turmas, alunas, presencas, experimentais, setExperi
 
   // o que aconteceu na chamada daquele dia
   function situacao(e) {
-    if (e.alunaId) return { txt: "Matriculada", cor: "#4C7A44", bg: "#E8F0E5" };
+    if (e.alunaId) return { txt: "Matriculada", cor: "#5A7646", bg: "#EDF2E8" };
     const sessao = presencas.find((p) => p.id === `${e.turmaId}_${e.dia}_${e.data}`);
     const reg = sessao?.registros.find((r) => r.experimentalId === e.id);
     if (reg) {
       return reg.status === "presente"
-        ? { txt: "Compareceu", cor: "#4C7A44", bg: "#E8F0E5" }
-        : { txt: "Faltou", cor: "#A3403F", bg: "#FBEAEA" };
+        ? { txt: "Compareceu", cor: "#5A7646", bg: "#EDF2E8" }
+        : { txt: "Faltou", cor: "#A24E6E", bg: "#FBEEF3" };
     }
-    if (e.data === hoje) return { txt: "Hoje", cor: "#8A6416", bg: "#FBF1DD" };
-    if (e.data > hoje) return { txt: "Agendada", cor: "#8B4A5C", bg: "#F6ECEF" };
-    return { txt: "Sem chamada", cor: "#A89C97", bg: "#F1EDE8" };
+    if (e.data === hoje) return { txt: "Hoje", cor: "#87661E", bg: "#FBF4E3" };
+    if (e.data > hoje) return { txt: "Agendada", cor: "#5A7646", bg: "#FBEEF3" };
+    return { txt: "Sem chamada", cor: "#A7AAAF", bg: "#EFEFE4" };
   }
 
   const ordenar = (a, b) => (a.data + (a.nomeAluna || "")).localeCompare(b.data + (b.nomeAluna || ""));
@@ -1414,27 +1449,27 @@ function ExperimentaisView({ turmas, alunas, presencas, experimentais, setExperi
               {sit.txt}
             </span>
           </div>
-          <div style={{ fontSize: 13, color: "#6B615D", marginTop: 3 }}>
+          <div style={{ fontSize: 13, color: "#7A7F86", marginTop: 3 }}>
             {e.responsavel && `Resp.: ${e.responsavel}`}
             {e.contato && (
               <>
                 {e.responsavel ? " · " : ""}
-                {wa ? <a href={wa} target="_blank" rel="noreferrer" style={{ color: "#6B615D" }}>{e.contato}</a> : e.contato}
+                {wa ? <a href={wa} target="_blank" rel="noreferrer" style={{ color: "#7A7F86" }}>{e.contato}</a> : e.contato}
               </>
             )}
           </div>
-          <div style={{ fontSize: 12.5, marginTop: 4, color: turma ? "#8B4A5C" : "#A89C97" }}>
+          <div style={{ fontSize: 12.5, marginTop: 4, color: turma ? "#5A7646" : "#A7AAAF" }}>
             {e.dia}, {formatarData(e.data)}{horario ? ` · ${horario}` : ""} · {turma ? `[${turma.modalidade || "PVB"}] ${turma.nome}` : "Turma removida"}
           </div>
         </div>
         <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
           {!alunaCadastrada && (
-            <button className="btn-text" style={{ color: "#8B4A5C", fontWeight: 600 }} onClick={() => onCadastrarAluna(e)}>
+            <button className="btn-text" style={{ color: "#5A7646", fontWeight: 600 }} onClick={() => onCadastrarAluna(e)}>
               Cadastrar como aluna
             </button>
           )}
-          <button className="btn-text" style={{ color: "#6B615D" }} onClick={() => abrirEdicao(e)}>Editar</button>
-          <button className="btn-text" style={{ color: "#A3403F" }} onClick={() => remover(e.id)}>Remover</button>
+          <button className="btn-text" style={{ color: "#7A7F86" }} onClick={() => abrirEdicao(e)}>Editar</button>
+          <button className="btn-text" style={{ color: "#A24E6E" }} onClick={() => remover(e.id)}>Remover</button>
         </div>
       </div>
     );
@@ -1472,8 +1507,8 @@ function ExperimentaisView({ turmas, alunas, presencas, experimentais, setExperi
                       onClick={() => { setForm({ ...form, data: iso }); setErro(""); }}
                       style={{
                         border: "none", borderRadius: 20, padding: "6px 12px", fontSize: 12.5, fontWeight: 600,
-                        background: form.data === iso ? "#2E2A2C" : "#F1EDE8",
-                        color: form.data === iso ? "#fff" : "#6B615D",
+                        background: form.data === iso ? "#53585F" : "#EFEFE4",
+                        color: form.data === iso ? "#fff" : "#7A7F86",
                       }}
                     >
                       {diaDaSemana(iso).slice(0, 3)} {formatarData(iso).slice(0, 5)}
@@ -1502,7 +1537,7 @@ function ExperimentaisView({ turmas, alunas, presencas, experimentais, setExperi
               <input inputMode="numeric" value={form.contato} onChange={(ev) => setForm({ ...form, contato: mascaraTelefone(ev.target.value) })} placeholder="(79) 99999-9999" />
             </div>
           </div>
-          {erro && <div style={{ fontSize: 13, color: "#A3403F", marginTop: 12 }}>{erro}</div>}
+          {erro && <div style={{ fontSize: 13, color: "#A24E6E", marginTop: 12 }}>{erro}</div>}
           <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
             <button className="btn-primary" onClick={salvar}>{editId ? "Salvar alterações" : "Agendar aula experimental"}</button>
             <button className="btn-ghost" onClick={() => setShowForm(false)}>Cancelar</button>
@@ -1510,7 +1545,7 @@ function ExperimentaisView({ turmas, alunas, presencas, experimentais, setExperi
         </div>
       )}
 
-      <div style={{ fontSize: 13, fontWeight: 600, color: "#6B615D", margin: "4px 0 10px" }}>
+      <div style={{ fontSize: 13, fontWeight: 600, color: "#7A7F86", margin: "4px 0 10px" }}>
         Próximas aulas ({proximas.length})
       </div>
       {proximas.length === 0 ? (
@@ -1558,13 +1593,13 @@ function Historico({ turmas, alunas, presencas, onAbrir }) {
               <div style={{ fontWeight: 600, fontSize: 14.5 }}>
                 {turma ? turma.nome : "Turma removida"} · {p.dia} · {formatarData(p.data)}
               </div>
-              <div style={{ fontSize: 12.5, color: "#A89C97", marginTop: 3 }}>
+              <div style={{ fontSize: 12.5, color: "#A7AAAF", marginTop: 3 }}>
                 {presentes} presente{presentes !== 1 ? "s" : ""} · {faltas} falta{faltas !== 1 ? "s" : ""}
                 {reposicoes > 0 && ` · ${reposicoes} reposição${reposicoes !== 1 ? "ões" : ""}`}
                 {experimentais > 0 && ` · ${experimentais} experimental${experimentais !== 1 ? "is" : ""}`}
               </div>
             </div>
-            <button className="btn-text" style={{ color: "#8B4A5C" }} onClick={() => onAbrir(p)}>Abrir</button>
+            <button className="btn-text" style={{ color: "#5A7646" }} onClick={() => onAbrir(p)}>Abrir</button>
           </div>
         );
       })}
@@ -1717,7 +1752,7 @@ function PagamentosView({ alunas, turmas, pagamentos, setPagamentos, config, set
             />
           </div>
 
-          <div style={{ marginBottom: 4, fontSize: 13, color: "#6B615D", fontWeight: 600 }}>Escola / modalidade</div>
+          <div style={{ marginBottom: 4, fontSize: 13, color: "#7A7F86", fontWeight: 600 }}>Escola / modalidade</div>
           <div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
             {MODALIDADES.map((m) => (
               <button
@@ -1725,8 +1760,8 @@ function PagamentosView({ alunas, turmas, pagamentos, setPagamentos, config, set
                 onClick={() => setModalidadeConfigAtiva(m)}
                 style={{
                   border: "none", borderRadius: 20, padding: "6px 14px", fontSize: 13, fontWeight: 600,
-                  background: modalidadeConfigAtiva === m ? "#8B4A5C" : "#F1EDE8",
-                  color: modalidadeConfigAtiva === m ? "#fff" : "#6B615D",
+                  background: modalidadeConfigAtiva === m ? "#5A7646" : "#EFEFE4",
+                  color: modalidadeConfigAtiva === m ? "#fff" : "#7A7F86",
                 }}
               >
                 {m}
@@ -1741,8 +1776,8 @@ function PagamentosView({ alunas, turmas, pagamentos, setPagamentos, config, set
                 onClick={() => setPlanoConfigAtivo(p.id)}
                 style={{
                   border: "none", borderRadius: 20, padding: "6px 14px", fontSize: 13, fontWeight: 600,
-                  background: planoConfigAtivo === p.id ? "#2E2A2C" : "#F1EDE8",
-                  color: planoConfigAtivo === p.id ? "#fff" : "#6B615D",
+                  background: planoConfigAtivo === p.id ? "#53585F" : "#EFEFE4",
+                  color: planoConfigAtivo === p.id ? "#fff" : "#7A7F86",
                 }}
               >
                 {p.label}
@@ -1789,7 +1824,7 @@ function PagamentosView({ alunas, turmas, pagamentos, setPagamentos, config, set
       )}
 
       {!showConfig && combosSemValorConfigurado.length > 0 && (
-        <div style={{ background: "#FFF6E5", color: "#8A6416", padding: "10px 14px", borderRadius: 8, fontSize: 13, marginBottom: 16 }}>
+        <div style={{ background: "#FBF4E3", color: "#87661E", padding: "10px 14px", borderRadius: 8, fontSize: 13, marginBottom: 16 }}>
           Falta configurar o valor de: {combosSemValorConfigurado.map((c) => {
             const [modalidade, plano, qtd] = c.split("|");
             return `${modalidade} · ${planoInfo(plano).label} · ${qtd} dia(s)/semana`;
@@ -1809,8 +1844,8 @@ function PagamentosView({ alunas, turmas, pagamentos, setPagamentos, config, set
             onClick={() => setFiltroModalidade(m)}
             style={{
               border: "none", borderRadius: 20, padding: "6px 14px", fontSize: 13, fontWeight: 600,
-              background: filtroModalidade === m ? "#2E2A2C" : "#F1EDE8",
-              color: filtroModalidade === m ? "#fff" : "#6B615D",
+              background: filtroModalidade === m ? "#53585F" : "#EFEFE4",
+              color: filtroModalidade === m ? "#fff" : "#7A7F86",
             }}
           >
             {m || "Todas"}
@@ -1834,19 +1869,19 @@ function PagamentosView({ alunas, turmas, pagamentos, setPagamentos, config, set
             const editando = editandoValorId === p.id;
             const infoPlano = planoInfo(p.plano || "mensal");
             return (
-              <div key={p.id} className="card" style={{ padding: "12px 16px" }}>
+              <div key={p.id} className="card" style={{ padding: "12px 16px", ...faixaModalidade(p.modalidade || turmas.find((t) => t.id === a?.turmaId)?.modalidade) }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: 14.5 }}>
                       {a ? a.nome : "Aluna removida"}
                       {infoPlano.id !== "mensal" && (
-                        <span style={{ fontWeight: 600, fontSize: 11, marginLeft: 8, background: "#F1EDE8", color: "#8B4A5C", borderRadius: 20, padding: "2px 9px" }}>
+                        <span style={{ fontWeight: 600, fontSize: 11, marginLeft: 8, background: "#EFEFE4", color: "#5A7646", borderRadius: 20, padding: "2px 9px" }}>
                           {infoPlano.label}
                         </span>
                       )}
                     </div>
                     {!editando ? (
-                      <div style={{ fontSize: 12.5, color: "#A89C97", marginTop: 2 }}>
+                      <div style={{ fontSize: 12.5, color: "#A7AAAF", marginTop: 2 }}>
                         Vencimento {formatarData(p.vencimento)} · R$ {Number(p.valor).toFixed(2)}
                         {p.ajustadoManualmente
                           ? " (valor ajustado manualmente)"
@@ -1861,21 +1896,21 @@ function PagamentosView({ alunas, turmas, pagamentos, setPagamentos, config, set
                           onChange={(e) => setValorEditForm(e.target.value)}
                           placeholder="Novo valor"
                         />
-                        <button className="btn-text" style={{ color: "#8B4A5C" }} onClick={() => salvarValorEditado(p.id)}>Salvar</button>
-                        <button className="btn-text" style={{ color: "#A89C97" }} onClick={() => setEditandoValorId(null)}>Cancelar</button>
+                        <button className="btn-text" style={{ color: "#5A7646" }} onClick={() => salvarValorEditado(p.id)}>Salvar</button>
+                        <button className="btn-text" style={{ color: "#A7AAAF" }} onClick={() => setEditandoValorId(null)}>Cancelar</button>
                       </div>
                     )}
                   </div>
                   <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                     {!editando && (
-                      <button className="btn-text" style={{ color: "#6B615D" }} onClick={() => abrirEdicaoValor(p)}>Editar valor</button>
+                      <button className="btn-text" style={{ color: "#7A7F86" }} onClick={() => abrirEdicaoValor(p)}>Editar valor</button>
                     )}
                     <button
                       onClick={() => alternarStatus(p.id)}
                       style={{
                         border: "none", borderRadius: 20, padding: "6px 14px", fontSize: 13, fontWeight: 600,
-                        background: p.status === "pago" ? "#E8F0E5" : atrasado ? "#FBEAEA" : "#F1EDE8",
-                        color: p.status === "pago" ? "#4C7A44" : atrasado ? "#A3403F" : "#6B615D",
+                        background: p.status === "pago" ? "#EDF2E8" : atrasado ? "#FBEEF3" : "#EFEFE4",
+                        color: p.status === "pago" ? "#5A7646" : atrasado ? "#A24E6E" : "#7A7F86",
                       }}
                     >
                       {p.status === "pago" ? "Pago" : atrasado ? "Atrasado" : "Pendente"}
@@ -1892,9 +1927,9 @@ function PagamentosView({ alunas, turmas, pagamentos, setPagamentos, config, set
 }
 
 const STATUS_CONTRATO = [
-  { id: "pendente", label: "Pendente de assinatura", bg: "#FFF6E5", fg: "#8A6416" },
-  { id: "ativo", label: "Ativo", bg: "#E8F0E5", fg: "#4C7A44" },
-  { id: "encerrado", label: "Encerrado", bg: "#F1EDE8", fg: "#6B615D" },
+  { id: "pendente", label: "Pendente de assinatura", bg: "#FBF4E3", fg: "#87661E" },
+  { id: "ativo", label: "Ativo", bg: "#EDF2E8", fg: "#5A7646" },
+  { id: "encerrado", label: "Encerrado", bg: "#EFEFE4", fg: "#7A7F86" },
 ];
 
 function statusInfo(id) {
@@ -2103,7 +2138,7 @@ function ContratosView({ alunas, turmas, contratos, setContratos }) {
             </button>
           </div>
           {avisoAutentique && (
-            <div style={{ fontSize: 13, color: "#4C7A44", background: "#E8F0E5", borderRadius: 8, padding: "8px 12px", marginBottom: 12 }}>
+            <div style={{ fontSize: 13, color: "#5A7646", background: "#EDF2E8", borderRadius: 8, padding: "8px 12px", marginBottom: 12 }}>
               {avisoAutentique}
             </div>
           )}
@@ -2118,18 +2153,18 @@ function ContratosView({ alunas, turmas, contratos, setContratos }) {
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <div>
                       <div style={{ fontWeight: 600, fontSize: 14.5 }}>{a.nome}</div>
-                      <div style={{ fontSize: 12.5, color: "#A89C97", marginTop: 2 }}>
+                      <div style={{ fontSize: 12.5, color: "#A7AAAF", marginTop: 2 }}>
                         {c?.dataAssinatura ? `Assinado em ${formatarData(c.dataAssinatura)}` : "Sem data registrada"}
                         {c?.arquivoNome ? " · arquivo anexado" : ""}
                       </div>
                       {c?.autentiqueId && c.status === "pendente" && (
-                        <div style={{ fontSize: 12.5, marginTop: 3, color: c.autentiqueRecusado ? "#A3403F" : "#8A6416" }}>
+                        <div style={{ fontSize: 12.5, marginTop: 3, color: c.autentiqueRecusado ? "#A24E6E" : "#87661E" }}>
                           {c.autentiqueRecusado
                             ? "Assinatura recusada na Autentique"
                             : `Enviado à Autentique em ${formatarData(c.autentiqueEnviadoEm)} · aguardando assinatura`}
                           {c.autentiqueSandbox ? " (teste)" : ""}
                           {c.autentiqueLink && !c.autentiqueRecusado && (
-                            <> · <a href={c.autentiqueLink} target="_blank" rel="noreferrer" style={{ color: "#8B4A5C" }}>link de assinatura</a></>
+                            <> · <a href={c.autentiqueLink} target="_blank" rel="noreferrer" style={{ color: "#5A7646" }}>link de assinatura</a></>
                           )}
                         </div>
                       )}
@@ -2139,7 +2174,7 @@ function ContratosView({ alunas, turmas, contratos, setContratos }) {
                         {info.label}
                       </span>
                       {!editando && (!c || c.status !== "ativo") && (
-                        <button className="btn-text" style={{ color: "#8B4A5C" }} onClick={() => enviarParaAssinatura(a)} disabled={enviandoId === a.id}>
+                        <button className="btn-text" style={{ color: "#5A7646" }} onClick={() => enviarParaAssinatura(a)} disabled={enviandoId === a.id}>
                           {enviandoId === a.id
                             ? "Enviando..."
                             : c?.autentiqueId && c.status === "pendente"
@@ -2148,13 +2183,13 @@ function ContratosView({ alunas, turmas, contratos, setContratos }) {
                         </button>
                       )}
                       {!editando && (
-                        <button className="btn-text" style={{ color: "#6B615D" }} onClick={() => abrirEdicao(a)}>Editar</button>
+                        <button className="btn-text" style={{ color: "#7A7F86" }} onClick={() => abrirEdicao(a)}>Editar</button>
                       )}
                     </div>
                   </div>
 
                   {editando && (
-                    <div style={{ marginTop: 14, borderTop: "1px solid #E8DFD8", paddingTop: 14 }}>
+                    <div style={{ marginTop: 14, borderTop: "1px solid #E8E8E8", paddingTop: 14 }}>
                       <div className="grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                         <div>
                           <label>Status</label>
@@ -2173,14 +2208,14 @@ function ContratosView({ alunas, turmas, contratos, setContratos }) {
                         {arquivoInfo ? (
                           <div style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 13 }}>
                             <span>{arquivoInfo.nome}</span>
-                            <button className="btn-text" style={{ color: "#8B4A5C" }} onClick={() => verArquivo(a.id)}>Ver</button>
-                            <button className="btn-text" style={{ color: "#A3403F" }} onClick={() => removerArquivo(a.id)}>Remover</button>
+                            <button className="btn-text" style={{ color: "#5A7646" }} onClick={() => verArquivo(a.id)}>Ver</button>
+                            <button className="btn-text" style={{ color: "#A24E6E" }} onClick={() => removerArquivo(a.id)}>Remover</button>
                           </div>
                         ) : (
                           <input type="file" accept=".pdf,image/*" onChange={(e) => selecionarArquivo(e, a.id)} disabled={uploading} />
                         )}
-                        {uploading && <div style={{ fontSize: 12.5, color: "#A89C97", marginTop: 4 }}>Enviando arquivo...</div>}
-                        {fileError && <div style={{ fontSize: 12.5, color: "#A3403F", marginTop: 4 }}>{fileError}</div>}
+                        {uploading && <div style={{ fontSize: 12.5, color: "#A7AAAF", marginTop: 4 }}>Enviando arquivo...</div>}
+                        {fileError && <div style={{ fontSize: 12.5, color: "#A24E6E", marginTop: 4 }}>{fileError}</div>}
                       </div>
 
                       <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
@@ -2291,16 +2326,16 @@ function FinanceiroView({ alunas, turmas, pagamentos, despesas, setDespesas, des
       {/* Resumo / saldo geral */}
       <div className="card" style={{ marginBottom: 20, display: "flex", gap: 24, flexWrap: "wrap" }}>
         <div>
-          <div style={{ fontSize: 12, color: "#A89C97" }}>Receitas ({NOMES_MES[mesIndex]})</div>
-          <div style={{ fontSize: 20, fontWeight: 700, color: "#4C7A44" }}>R$ {totalReceitas.toFixed(2)}</div>
+          <div style={{ fontSize: 12, color: "#A7AAAF" }}>Receitas ({NOMES_MES[mesIndex]})</div>
+          <div style={{ fontSize: 20, fontWeight: 700, color: "#5A7646" }}>R$ {totalReceitas.toFixed(2)}</div>
         </div>
         <div>
-          <div style={{ fontSize: 12, color: "#A89C97" }}>Despesas ({NOMES_MES[mesIndex]})</div>
-          <div style={{ fontSize: 20, fontWeight: 700, color: "#A3403F" }}>R$ {totalDespesas.toFixed(2)}</div>
+          <div style={{ fontSize: 12, color: "#A7AAAF" }}>Despesas ({NOMES_MES[mesIndex]})</div>
+          <div style={{ fontSize: 20, fontWeight: 700, color: "#A24E6E" }}>R$ {totalDespesas.toFixed(2)}</div>
         </div>
         <div>
-          <div style={{ fontSize: 12, color: "#A89C97" }}>Saldo</div>
-          <div className="display" style={{ fontSize: 22, fontWeight: 700, color: saldo >= 0 ? "#4C7A44" : "#A3403F" }}>
+          <div style={{ fontSize: 12, color: "#A7AAAF" }}>Saldo</div>
+          <div className="display" style={{ fontSize: 22, fontWeight: 700, color: saldo >= 0 ? "#5A7646" : "#A24E6E" }}>
             R$ {saldo.toFixed(2)} {saldo >= 0 ? "· lucro" : "· prejuízo"}
           </div>
         </div>
@@ -2316,15 +2351,15 @@ function FinanceiroView({ alunas, turmas, pagamentos, despesas, setDespesas, des
             if (dados.receitas === 0 && dados.despesas === 0) return null;
             return (
               <div key={m} className="card" style={{ minWidth: 180, flex: "1 1 180px" }}>
-                <div style={{ fontWeight: 700, fontSize: 13.5, marginBottom: 8, color: m === GERAL ? "#6B615D" : "#8B4A5C" }}>
+                <div style={{ fontWeight: 700, fontSize: 13.5, marginBottom: 8, color: m === GERAL ? "#7A7F86" : "#5A7646" }}>
                   {m === GERAL ? "Geral / compartilhado" : m}
                 </div>
-                <div style={{ fontSize: 12.5, color: "#A89C97" }}>Receitas</div>
-                <div style={{ fontSize: 15, fontWeight: 600, color: "#4C7A44", marginBottom: 6 }}>R$ {dados.receitas.toFixed(2)}</div>
-                <div style={{ fontSize: 12.5, color: "#A89C97" }}>Despesas</div>
-                <div style={{ fontSize: 15, fontWeight: 600, color: "#A3403F", marginBottom: 6 }}>R$ {dados.despesas.toFixed(2)}</div>
-                <div style={{ fontSize: 12.5, color: "#A89C97" }}>Saldo</div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: saldoM >= 0 ? "#4C7A44" : "#A3403F" }}>R$ {saldoM.toFixed(2)}</div>
+                <div style={{ fontSize: 12.5, color: "#A7AAAF" }}>Receitas</div>
+                <div style={{ fontSize: 15, fontWeight: 600, color: "#5A7646", marginBottom: 6 }}>R$ {dados.receitas.toFixed(2)}</div>
+                <div style={{ fontSize: 12.5, color: "#A7AAAF" }}>Despesas</div>
+                <div style={{ fontSize: 15, fontWeight: 600, color: "#A24E6E", marginBottom: 6 }}>R$ {dados.despesas.toFixed(2)}</div>
+                <div style={{ fontSize: 12.5, color: "#A7AAAF" }}>Saldo</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: saldoM >= 0 ? "#5A7646" : "#A24E6E" }}>R$ {saldoM.toFixed(2)}</div>
               </div>
             );
           })}
@@ -2335,15 +2370,15 @@ function FinanceiroView({ alunas, turmas, pagamentos, despesas, setDespesas, des
       <div style={{ marginBottom: 24 }}>
         <div style={{ fontWeight: 600, fontSize: 14.5, marginBottom: 8 }}>Receitas (mensalidades pagas)</div>
         {receitasDoMes.length === 0 ? (
-          <p style={{ fontSize: 13, color: "#A89C97" }}>Nenhuma mensalidade paga em {NOMES_MES[mesIndex]}/{ano} ainda.</p>
+          <p style={{ fontSize: 13, color: "#A7AAAF" }}>Nenhuma mensalidade paga em {NOMES_MES[mesIndex]}/{ano} ainda.</p>
         ) : (
           <div style={{ display: "grid", gap: 6 }}>
             {receitasDoMes.map((p) => {
               const a = alunas.find((al) => al.id === p.alunaId);
               return (
-                <div key={p.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, padding: "6px 2px", borderBottom: "1px solid #F1EDE8" }}>
-                  <span>{a ? a.nome : "Aluna removida"} <span style={{ color: "#A89C97", fontSize: 12 }}>· {modalidadeDoPagamento(p)}</span></span>
-                  <span style={{ color: "#4C7A44", fontWeight: 600 }}>R$ {Number(p.valor).toFixed(2)}</span>
+                <div key={p.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, padding: "6px 2px", borderBottom: "1px solid #EFEFE4" }}>
+                  <span>{a ? a.nome : "Aluna removida"} <span style={{ color: "#A7AAAF", fontSize: 12 }}>· {modalidadeDoPagamento(p)}</span></span>
+                  <span style={{ color: "#5A7646", fontWeight: 600 }}>R$ {Number(p.valor).toFixed(2)}</span>
                 </div>
               );
             })}
@@ -2364,8 +2399,8 @@ function FinanceiroView({ alunas, turmas, pagamentos, despesas, setDespesas, des
             <div style={{ display: "grid", gap: 6, marginBottom: 14 }}>
               {despesasFixas.map((f) => (
                 <div key={f.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13.5 }}>
-                  <span>{f.descricao} · R$ {Number(f.valor).toFixed(2)} · todo dia {f.diaDoMes} <span style={{ color: "#A89C97", fontSize: 12 }}>· {f.modalidade || "Geral"}</span></span>
-                  <button className="btn-text" style={{ color: "#A3403F" }} onClick={() => removerFixa(f.id)}>Remover</button>
+                  <span>{f.descricao} · R$ {Number(f.valor).toFixed(2)} · todo dia {f.diaDoMes} <span style={{ color: "#A7AAAF", fontSize: 12 }}>· {f.modalidade || "Geral"}</span></span>
+                  <button className="btn-text" style={{ color: "#A24E6E" }} onClick={() => removerFixa(f.id)}>Remover</button>
                 </div>
               ))}
             </div>
@@ -2426,11 +2461,11 @@ function FinanceiroView({ alunas, turmas, pagamentos, despesas, setDespesas, des
             <div key={d.id} className="card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 16px" }}>
               <div>
                 <div style={{ fontWeight: 600, fontSize: 14 }}>{d.descricao}</div>
-                <div style={{ fontSize: 12, color: "#A89C97" }}>{formatarData(d.data)}{d.origemFixaId ? " · fixa" : ""} · {d.modalidade || "Geral"}</div>
+                <div style={{ fontSize: 12, color: "#A7AAAF" }}>{formatarData(d.data)}{d.origemFixaId ? " · fixa" : ""} · {d.modalidade || "Geral"}</div>
               </div>
               <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                <span style={{ fontWeight: 600, color: "#A3403F" }}>R$ {Number(d.valor).toFixed(2)}</span>
-                <button className="btn-text" style={{ color: "#A89C97" }} onClick={() => removerDespesa(d.id)}>Remover</button>
+                <span style={{ fontWeight: 600, color: "#A24E6E" }}>R$ {Number(d.valor).toFixed(2)}</span>
+                <button className="btn-text" style={{ color: "#A7AAAF" }} onClick={() => removerDespesa(d.id)}>Remover</button>
               </div>
             </div>
           ))}
@@ -2442,8 +2477,8 @@ function FinanceiroView({ alunas, turmas, pagamentos, despesas, setDespesas, des
 
 function EmptyState({ text }) {
   return (
-    <div style={{ border: "1px dashed #E8DFD8", borderRadius: 10, padding: "40px 20px", textAlign: "center" }}>
-      <p style={{ color: "#A89C97", fontSize: 14, margin: 0 }}>{text}</p>
+    <div style={{ border: "1px dashed #E8E8E8", borderRadius: 10, padding: "40px 20px", textAlign: "center" }}>
+      <p style={{ color: "#A7AAAF", fontSize: 14, margin: 0 }}>{text}</p>
     </div>
   );
 }
