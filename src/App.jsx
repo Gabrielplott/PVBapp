@@ -326,7 +326,7 @@ function EstudioApp({ onSair }) {
         {loading ? (
           <p style={{ color: "#A89C97", fontSize: 14 }}>Carregando dados...</p>
         ) : tab === "turmas" ? (
-          <TurmasView turmas={turmas} setTurmas={(v) => persist("turmas", v, setTurmas)} alunas={alunas} />
+          <TurmasView turmas={turmas} setTurmas={(v) => persist("turmas", v, setTurmas)} alunas={alunas} setAlunas={(v) => persist("alunas", v, setAlunas)} />
         ) : tab === "alunas" ? (
           <AlunasView
             alunas={alunas}
@@ -403,8 +403,9 @@ function EstudioApp({ onSair }) {
   );
 }
 
-function TurmasView({ turmas, setTurmas, alunas }) {
+function TurmasView({ turmas, setTurmas, alunas, setAlunas }) {
   const [showForm, setShowForm] = useState(false);
+  const [abertaId, setAbertaId] = useState(null);
   const [editId, setEditId] = useState(null);
   const [form, setForm] = useState(emptyTurma());
   const [filtroModalidade, setFiltroModalidade] = useState("");
@@ -550,9 +551,12 @@ function TurmasView({ turmas, setTurmas, alunas }) {
         <div style={{ display: "grid", gap: 10 }}>
           {turmas.filter((t) => !filtroModalidade || (t.modalidade || "PVB") === filtroModalidade).map((t) => {
             const horarios = t.horarios || [];
+            const aberta = abertaId === t.id;
+            const totalAlunas = alunas.filter((a) => a.turmaId === t.id).length;
             return (
-              <div key={t.id} className="card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <div>
+              <div key={t.id} className="card">
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ cursor: "pointer", flex: 1 }} onClick={() => setAbertaId(aberta ? null : t.id)} title="Clique para ver as alunas">
                   <div style={{ fontWeight: 600, fontSize: 15, display: "flex", alignItems: "center", gap: 8 }}>
                     {t.nome}
                     <span style={{ fontSize: 11, fontWeight: 600, background: "#F1EDE8", color: "#8B4A5C", borderRadius: 20, padding: "2px 9px" }}>
@@ -575,11 +579,154 @@ function TurmasView({ turmas, setTurmas, alunas }) {
                       );
                     })}
                   </div>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, color: "#8B4A5C", marginTop: 8 }}>
+                    {aberta ? "▾ Esconder alunas" : `▸ Ver alunas (${totalAlunas})`}
+                  </div>
                 </div>
                 <div style={{ display: "flex", gap: 4 }}>
                   <button className="btn-text" style={{ color: "#6B615D" }} onClick={() => openEdit(t)}>Editar</button>
                   <button className="btn-text" style={{ color: "#A3403F" }} onClick={() => remove(t.id)}>Remover</button>
                 </div>
+              </div>
+              {aberta && <AlunasDaTurma turma={t} turmas={turmas} alunas={alunas} setAlunas={setAlunas} />}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ordena alunas: "alfabetica" (A-Z) ou "recentes" (última matriculada primeiro).
+// Alunas novas sempre entram no fim da lista salva, então a posição nela é a ordem de matrícula.
+function ordenarAlunas(lista, modo, todasAlunas) {
+  const copia = [...lista];
+  if (modo === "recentes") {
+    const pos = new Map(todasAlunas.map((a, i) => [a.id, i]));
+    return copia.sort((a, b) => (pos.get(b.id) ?? -1) - (pos.get(a.id) ?? -1));
+  }
+  return copia.sort((a, b) => (a.nome || "").localeCompare(b.nome || "", "pt-BR", { sensitivity: "base" }));
+}
+
+function OrdemToggle({ ordem, setOrdem }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+      <span style={{ fontSize: 12.5, color: "#A89C97" }}>Ordem:</span>
+      {[
+        { id: "alfabetica", label: "A–Z" },
+        { id: "recentes", label: "Últimas matriculadas" },
+      ].map((o) => (
+        <button
+          key={o.id}
+          onClick={() => setOrdem(o.id)}
+          style={{
+            border: "1px solid " + (ordem === o.id ? "#8B4A5C" : "#E8DFD8"), borderRadius: 20, padding: "5px 12px", fontSize: 12.5, fontWeight: 600,
+            background: ordem === o.id ? "#F6ECEF" : "#fff",
+            color: ordem === o.id ? "#8B4A5C" : "#6B615D",
+          }}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function AlunasDaTurma({ turma, turmas, alunas, setAlunas }) {
+  const [trocandoId, setTrocandoId] = useState(null);
+  const [novaTurmaId, setNovaTurmaId] = useState("");
+  const [novosDias, setNovosDias] = useState([]);
+  const [erro, setErro] = useState("");
+
+  const daTurma = ordenarAlunas(alunas.filter((a) => a.turmaId === turma.id), "alfabetica", alunas);
+  const turmaDestino = turmas.find((t) => t.id === novaTurmaId);
+  const diasDestino = turmaDestino ? (turmaDestino.horarios || []).map((h) => h.dia) : [];
+
+  function abrirTroca(a) {
+    setTrocandoId(a.id);
+    setNovaTurmaId("");
+    setNovosDias([]);
+    setErro("");
+  }
+
+  function escolherTurma(id) {
+    const t = turmas.find((x) => x.id === id);
+    const dias = t ? (t.horarios || []).map((h) => h.dia) : [];
+    const aluna = alunas.find((a) => a.id === trocandoId);
+    setNovaTurmaId(id);
+    setNovosDias(dias.length === 1 ? dias : (aluna?.diasFrequenta || []).filter((d) => dias.includes(d)));
+    setErro("");
+  }
+
+  function toggleDia(dia) {
+    if (!novosDias.includes(dia) && novosDias.length >= 4) return;
+    setNovosDias(novosDias.includes(dia) ? novosDias.filter((d) => d !== dia) : [...novosDias, dia]);
+  }
+
+  function confirmarTroca() {
+    if (!novaTurmaId) return setErro("Escolha a nova turma.");
+    if (diasDestino.length > 0 && novosDias.length === 0) return setErro("Marque pelo menos um dia que ela vai frequentar.");
+    setAlunas(alunas.map((a) => (a.id === trocandoId ? { ...a, turmaId: novaTurmaId, diasFrequenta: novosDias } : a)));
+    setTrocandoId(null);
+  }
+
+  return (
+    <div style={{ marginTop: 14, borderTop: "1px solid #F1EDE8", paddingTop: 12 }}>
+      {daTurma.length === 0 ? (
+        <p style={{ fontSize: 13, color: "#A89C97", margin: 0 }}>Nenhuma aluna matriculada nesta turma.</p>
+      ) : (
+        <div style={{ display: "grid", gap: 6 }}>
+          {daTurma.map((a) => {
+            const idade = calcIdade(a.dataNascimento);
+            const trocando = trocandoId === a.id;
+            return (
+              <div key={a.id} style={{ background: "#FAF6F2", borderRadius: 8, padding: "8px 12px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                  <div>
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>
+                      {a.nome}{idade !== null && <span style={{ fontWeight: 400, color: "#A89C97" }}> · {idade} anos</span>}
+                    </div>
+                    <div style={{ fontSize: 12.5, color: "#6B615D" }}>
+                      {(a.diasFrequenta || []).length ? a.diasFrequenta.join(" e ") : "Sem dia definido"}
+                      {a.responsavel && ` · Resp.: ${a.responsavel}`}
+                    </div>
+                  </div>
+                  {!trocando && (
+                    <button className="btn-text" style={{ color: "#8B4A5C", flexShrink: 0 }} onClick={() => abrirTroca(a)}>Trocar turma</button>
+                  )}
+                </div>
+                {trocando && (
+                  <div style={{ marginTop: 10 }}>
+                    <label>Nova turma</label>
+                    <select value={novaTurmaId} onChange={(e) => escolherTurma(e.target.value)}>
+                      <option value="">Selecione a nova turma</option>
+                      {turmas.filter((t) => t.id !== turma.id).map((t) => (
+                        <option key={t.id} value={t.id}>
+                          [{t.modalidade || "PVB"}] {t.nome} · {(t.horarios || []).map((h) => h.dia).join(" e ")}
+                        </option>
+                      ))}
+                    </select>
+                    {turmaDestino && diasDestino.length > 1 && (
+                      <div style={{ marginTop: 10 }}>
+                        <label>Dias que ela vai frequentar</label>
+                        <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
+                          {(turmaDestino.horarios || []).map((h) => (
+                            <label key={h.dia} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13.5, color: "#2E2A2C", fontWeight: 400 }}>
+                              <input type="checkbox" style={{ width: "auto" }} checked={novosDias.includes(h.dia)} onChange={() => toggleDia(h.dia)} />
+                              {h.dia}{h.horario ? ` (${h.horario})` : ""}
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {erro && <div style={{ fontSize: 12.5, color: "#A3403F", marginTop: 8 }}>{erro}</div>}
+                    <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+                      <button className="btn-primary" style={{ padding: "8px 14px", fontSize: 13 }} onClick={confirmarTroca}>Confirmar troca</button>
+                      <button className="btn-ghost" onClick={() => setTrocandoId(null)}>Cancelar</button>
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })}
@@ -600,6 +747,7 @@ function AlunasView({ alunas, setAlunas, turmas, prefill, onPrefillConcluido }) 
   const [filtroTurma, setFiltroTurma] = useState("");
   const [filtroModalidade, setFiltroModalidade] = useState("");
   const [busca, setBusca] = useState("");
+  const [ordem, setOrdem] = useState("alfabetica");
   const [form, setForm] = useState(emptyAluna());
   const [vindoDeExperimental, setVindoDeExperimental] = useState(false);
 
@@ -678,7 +826,7 @@ function AlunasView({ alunas, setAlunas, turmas, prefill, onPrefillConcluido }) 
       setAlunas(alunas.map((a) => (a.id === editId ? { ...a, ...form } : a)));
     } else {
       const novaId = uid();
-      setAlunas([...alunas, { id: novaId, ...form }]);
+      setAlunas([...alunas, { id: novaId, ...form, matriculadaEm: hojeISO() }]);
       if (vindoDeExperimental) {
         setVindoDeExperimental(false);
         onPrefillConcluido?.(novaId);
@@ -705,7 +853,7 @@ function AlunasView({ alunas, setAlunas, turmas, prefill, onPrefillConcluido }) 
     }
   }
 
-  const visiveis = alunas.filter((a) => {
+  const visiveis = ordenarAlunas(alunas.filter((a) => {
     if (filtroTurma && a.turmaId !== filtroTurma) return false;
     if (filtroModalidade) {
       const turmaDaAluna = turmas.find((t) => t.id === a.turmaId);
@@ -713,7 +861,7 @@ function AlunasView({ alunas, setAlunas, turmas, prefill, onPrefillConcluido }) 
     }
     if (busca && !a.nome.toLowerCase().includes(busca.toLowerCase())) return false;
     return true;
-  });
+  }), ordem, alunas);
 
   return (
     <div>
@@ -857,6 +1005,9 @@ function AlunasView({ alunas, setAlunas, turmas, prefill, onPrefillConcluido }) 
               <option value="">Todas as turmas</option>
               {turmas.map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}
             </select>
+          </div>
+          <div style={{ marginBottom: 14 }}>
+            <OrdemToggle ordem={ordem} setOrdem={setOrdem} />
           </div>
         </>
       )}
@@ -1439,6 +1590,7 @@ function PagamentosView({ alunas, turmas, pagamentos, setPagamentos, config, set
   const [modalidadeConfigAtiva, setModalidadeConfigAtiva] = useState(MODALIDADES[0]);
   const [planoConfigAtivo, setPlanoConfigAtivo] = useState("mensal");
   const [filtroModalidade, setFiltroModalidade] = useState("");
+  const [ordem, setOrdem] = useState("alfabetica");
   const [editandoValorId, setEditandoValorId] = useState(null);
   const [valorEditForm, setValorEditForm] = useState("");
 
@@ -1460,7 +1612,7 @@ function PagamentosView({ alunas, turmas, pagamentos, setPagamentos, config, set
       })
   )).sort();
 
-  const doMes = pagamentos.filter((p) => {
+  const doMesSemOrdem = pagamentos.filter((p) => {
     if (p.mes !== mesSelecionado) return false;
     if (filtroModalidade) {
       const a = alunas.find((al) => al.id === p.alunaId);
@@ -1469,6 +1621,9 @@ function PagamentosView({ alunas, turmas, pagamentos, setPagamentos, config, set
     }
     return true;
   });
+  // ordena os pagamentos pela aluna (A-Z ou última matriculada); pagamentos de aluna removida vão pro fim
+  const posAluna = new Map(ordenarAlunas(alunas, ordem, alunas).map((a, i) => [a.id, i]));
+  const doMes = [...doMesSemOrdem].sort((x, y) => (posAluna.get(x.alunaId) ?? Infinity) - (posAluna.get(y.alunaId) ?? Infinity));
 
   function salvarConfig() {
     setConfig(configForm);
@@ -1662,6 +1817,12 @@ function PagamentosView({ alunas, turmas, pagamentos, setPagamentos, config, set
           </button>
         ))}
       </div>
+
+      {doMes.length > 0 && (
+        <div style={{ marginBottom: 14 }}>
+          <OrdemToggle ordem={ordem} setOrdem={setOrdem} />
+        </div>
+      )}
 
       {doMes.length === 0 ? (
         <EmptyState text={`Nenhuma mensalidade gerada para ${NOMES_MES[mesIndex]}/${ano} ainda.`} />
